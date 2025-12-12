@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Telefon Doğrulama Mikroservisi</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --navy-blue: #002d72;
+        --vibrant-yellow: #ffed00;
+        --bg-glass: rgba(255, 255, 255, 0.95);
+        --shadow: 0 8px 32px 0 rgba(0, 45, 114, 0.3);
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+        background: linear-gradient(135deg, var(--navy-blue) 0%, #ffc107 100%);
+        min-height: 100vh;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        overflow-x: hidden;
+      }
+
+      .dashboard {
+        background: var(--bg-glass);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 2px solid rgba(255, 237, 0, 0.5);
+        box-shadow: var(--shadow);
+        padding: 40px;
+        width: 100%;
+        max-width: 900px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: start;
+      }
+
+      .left-panel {
+        padding-right: 20px;
+        border-right: 1px dashed #ccc;
+      }
+
+      .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .header-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .fb-logo {
+        height: 50px;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+      }
+
+      h2 {
+        margin: 0;
+        color: var(--navy-blue);
+        font-size: 1.8rem;
+        line-height: 1;
+      }
+
+      .input-group {
+        position: relative;
+        margin-bottom: 20px;
+      }
+
+      .input-group i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--navy-blue);
+      }
+
+      input {
+        width: 100%;
+        padding: 15px 15px 15px 45px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        box-sizing: border-box;
+        background: #f9fafb;
+        font-family: "Outfit", sans-serif;
+      }
+
+      input:focus {
+        border-color: var(--navy-blue);
+        background: #fff;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(0, 45, 114, 0.1);
+      }
+
+      button {
+        width: 100%;
+        padding: 16px;
+        background: var(--navy-blue);
+        color: var(--vibrant-yellow);
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 4px 15px rgba(0, 45, 114, 0.4);
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        background: #001f52;
+        box-shadow: 0 6px 20px rgba(255, 237, 0, 0.3);
+      }
+
+      .user-list-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        height: 100%;
+        min-height: 300px;
+        border-top: 5px solid var(--navy-blue);
+      }
+
+      .user-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      .user-item:last-child {
+        border-bottom: none;
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: var(--vibrant-yellow);
+        color: var(--navy-blue);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .user-info {
+        flex: 1;
+      }
+      .user-name {
+        font-weight: 600;
+        color: #1f2937;
+        display: block;
+      }
+      .user-phone {
+        font-size: 0.85rem;
+        color: #6b7280;
+      }
+      .badge {
+        background: #e0e7ff;
+        color: var(--navy-blue);
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      @media (max-width: 768px) {
+        .dashboard {
+          grid-template-columns: 1fr;
+        }
+        .left-panel {
+          border-right: none;
+          border-bottom: 1px dashed #ccc;
+          padding-bottom: 20px;
+          padding-right: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard">
+      <div class="left-panel">
+        <div class="header-container">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/tr/8/86/Fenerbah%C3%A7e_SK.png"
+            alt="Fenerbahçe Logosu"
+            class="fb-logo"
+          />
+          <h2>Kayıt Ekranı</h2>
+        </div>
+
+        <form id="regForm">
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input
+              type="text"
+              id="name"
+              required
+              placeholder="Adınız Soyadınız"
+            />
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              required
+              placeholder="E-posta Adresiniz"
+            />
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-phone-alt"></i>
+            <input
+              type="text"
+              id="phone"
+              maxlength="6"
+              required
+              placeholder="6 Haneli Kod (Örn: 951753)"
+            />
+          </div>
+
+          <button type="submit" id="submitBtn">
+            <i class="fas fa-paper-plane"></i> Doğrula ve Kayıt Ol
+          </button>
+        </form>
+      </div>
+
+      <div class="right-panel">
+        <div class="user-list-card">
+          <h3 style="margin-top: 0; font-size: 1rem; color: #374151">
+            Son Kayıtlar
+          </h3>
+          <div id="usersList">
+            <div style="text-align: center; color: #9ca3af; padding-top: 20px">
+              Yükleniyor...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <script>
+      const API_URL = "http://localhost:3000/api";
+
+      function fireConfetti() {
+        var count = 200;
+        var defaults = { origin: { y: 0.7 }, colors: ["#002d72", "#ffed00"] };
+        function fire(particleRatio, opts) {
+          confetti(
+            Object.assign({}, defaults, opts, {
+              particleCount: Math.floor(count * particleRatio),
+            })
+          );
+        }
+        fire(0.25, { spread: 26, startVelocity: 55 });
+        fire(0.2, { spread: 60 });
+        fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+        fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+        fire(0.1, { spread: 120, startVelocity: 45 });
+      }
+
+      document
+        .getElementById("regForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("submitBtn");
+          const originalText = btn.innerHTML;
+
+          btn.disabled = true;
+          btn.innerHTML =
+            '<i class="fas fa-circle-notch fa-spin"></i> İşleniyor...';
+
+          const userData = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            phone: document.getElementById("phone").value,
+          };
+
+          try {
+            const res = await fetch(`${API_URL}/registration`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(userData),
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+              fireConfetti();
+              Swal.fire({
+                title: "Harika!",
+                text: `Numara doğrulandı ve kayıt başarıyla oluşturuldu.`,
+                icon: "success",
+                confirmButtonColor: "#002d72",
+                timer: 3000,
+              });
+              document.getElementById("regForm").reset();
+              loadUsers();
+            } else {
+              Swal.fire({
+                title: "Doğrulama Başarısız",
+                text: data.error,
+                icon: "error",
+                confirmButtonColor: "#d33",
+              });
+            }
+          } catch (err) {
+            Swal.fire("Hata", "Sunucuya ulaşılamadı.", "warning");
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+          }
+        });
+
+      async function loadUsers() {
+        try {
+          const res = await fetch(`${API_URL}/registrations`);
+          const users = await res.json();
+          const listDiv = document.getElementById("usersList");
+
+          if (users.length === 0) {
+            listDiv.innerHTML =
+              '<div style="text-align:center; color:#ccc; padding-top: 20px;">Henüz kayıt yok.</div>';
+            return;
+          }
+
+          let html = "";
+          users.forEach((user) => {
+            const initial = user.name.charAt(0).toUpperCase();
+            html += `
+                <div class="user-item">
+                    <div class="user-avatar">${initial}</div>
+                    <div class="user-info">
+                        <span class="user-name">${user.name}</span>
+                        <span class="user-phone">${user.phone}</span>
+                    </div>
+                    <span class="badge">Doğrulandı</span>
+                </div>`;
+          });
+          listDiv.innerHTML = html;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      loadUsers();
+    </script>
+  </body>
+</html>
